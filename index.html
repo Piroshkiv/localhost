@@ -104,8 +104,15 @@
     return out.join('');
   }
 
-  function randomCJK(){
-    var code = 0x4e00 + Math.floor(Math.random() * (0x9fff - 0x4e00));
+  var SYMBOL_RANGES = [
+    [0x0021, 0x007e], [0x00a1, 0x00ff], [0x0370, 0x03ff], [0x0400, 0x04ff],
+    [0x2200, 0x22ff], [0x2500, 0x257f], [0x2600, 0x26ff],
+    [0x4e00, 0x9fff], [0x3040, 0x309f], [0x30a0, 0x30ff]
+  ];
+
+  function randomSymbol(){
+    var range = SYMBOL_RANGES[Math.floor(Math.random() * SYMBOL_RANGES.length)];
+    var code = range[0] + Math.floor(Math.random() * (range[1] - range[0]));
     return String.fromCharCode(code);
   }
 
@@ -113,7 +120,7 @@
     var out = '';
     for (var i = 0; i < str.length; i++){
       var ch = str[i];
-      out += (ch !== ' ' && Math.random() < prob) ? randomCJK() : ch;
+      out += (ch !== ' ' && Math.random() < prob) ? randomSymbol() : ch;
     }
     return out;
   }
@@ -123,7 +130,7 @@
     count = count === 0 ? 1 : count * 2;
 
     var repeats = iteration === 1 ? 1 : iteration;
-    var prob = iteration === 1 ? 0 : Math.min(0.6, 0.05 * iteration);
+    var prob = iteration === 1 ? 0 : Math.min(0.6, 0.05 * iteration) / 20;
 
     for (var r = 0; r < repeats; r++){
       var line = document.createElement('div');
