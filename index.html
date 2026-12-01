@@ -42,7 +42,24 @@
     body{ animation: none; }
   }
 
-  .page{ max-width: 680px; margin: 0 auto; }
+  .float-deco{
+    position: fixed;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 14s ease-in-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+  }
+  @keyframes drift{
+    0%,100%{ transform: translateY(0) rotate(-6deg); }
+    50%{ transform: translateY(-26px) rotate(8deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .float-deco{ animation: none; }
+  }
+
+  .page{ position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
 
   h1{
     font-family: var(--font-display);
@@ -70,6 +87,11 @@
 </head>
 <body>
 
+<span class="float-deco" style="top:6%;left:4%" aria-hidden="true">🎈</span>
+<span class="float-deco" style="top:18%;right:6%;animation-delay:2s" aria-hidden="true">✨</span>
+<span class="float-deco" style="top:55%;left:2%;animation-delay:4s" aria-hidden="true">🎉</span>
+<span class="float-deco" style="top:70%;right:3%;animation-delay:1s" aria-hidden="true">🌈</span>
+
 <div class="page">
   <h1>ДЕНИС, С ДНЁМ РОЖДЕНИЯ! 🎉</h1>
   <div class="bubble" id="bubble">
@@ -93,6 +115,7 @@
   var loop = document.getElementById('loop');
   var sentinel = document.getElementById('sentinel');
   var count = 0;
+  var textReps = 1;
   var iteration = 0;
   var loading = false;
 
@@ -128,14 +151,18 @@
   function loadMore(){
     iteration += 1;
     count = count === 0 ? 1 : count * 2;
+    if (iteration > 7){ textReps *= 2; }
 
     var repeats = 1 + Math.floor(iteration / 5);
     var prob = iteration === 1 ? 0 : Math.min(0.6, 0.05 * iteration) / 20;
 
     for (var r = 0; r < repeats; r++){
       var line = document.createElement('div');
-      var text = iteration === 1 ? PHRASE : corrupt(PHRASE, prob);
-      line.textContent = text + ': ' + randomEmojis(count);
+      var textParts = [];
+      for (var t = 0; t < textReps; t++){
+        textParts.push(iteration === 1 ? PHRASE : corrupt(PHRASE, prob));
+      }
+      line.textContent = textParts.join(' ') + ': ' + randomEmojis(count);
       loop.appendChild(line);
     }
   }
