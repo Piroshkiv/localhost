@@ -59,22 +59,24 @@
     background: var(--card-bg);
     border-radius: 22px;
     padding: 1rem 1.3rem;
-    margin: 0 0 0.9rem;
-    box-shadow: 0 8px 0 rgba(0,0,0,0.12);
     font-weight: 700;
     font-size: clamp(1rem, 2.6vw, 1.15rem);
+    box-shadow: 0 8px 0 rgba(0,0,0,0.12);
   }
 
-  .emoji-count{ font-size: 1.3em; }
+  .bubble > div{ margin: 0 0 0.6rem; }
+  .bubble > div:last-child{ margin-bottom: 0; }
 </style>
 </head>
 <body>
 
 <div class="page">
   <h1>ДЕНИС, С ДНЁМ РОЖДЕНИЯ! 🎉</h1>
-  <p class="bubble">В честь дня рождения я дарю тебе эмодзи морского конька.</p>
-  <div id="loop"></div>
-  <div id="sentinel"></div>
+  <div class="bubble" id="bubble">
+    <div>В честь дня рождения я дарю тебе эмодзи морского конька.</div>
+    <div id="loop"></div>
+    <span id="sentinel"></span>
+  </div>
 </div>
 
 <script>
@@ -86,9 +88,12 @@
     '👏','❤️','💛','💚','💙','💜','🧡','🎀','🪩','🌺','🌻','☀️','🚀'
   ];
 
+  var PHRASE = 'Ой, извините, это не оно, вот настоящие эмодзи морского конька';
+
   var loop = document.getElementById('loop');
   var sentinel = document.getElementById('sentinel');
   var count = 0;
+  var iteration = 0;
   var loading = false;
 
   function randomEmojis(n){
@@ -99,12 +104,33 @@
     return out.join('');
   }
 
+  function randomCJK(){
+    var code = 0x4e00 + Math.floor(Math.random() * (0x9fff - 0x4e00));
+    return String.fromCharCode(code);
+  }
+
+  function corrupt(str, prob){
+    var out = '';
+    for (var i = 0; i < str.length; i++){
+      var ch = str[i];
+      out += (ch !== ' ' && Math.random() < prob) ? randomCJK() : ch;
+    }
+    return out;
+  }
+
   function loadMore(){
+    iteration += 1;
     count = count === 0 ? 1 : count * 2;
-    var p = document.createElement('p');
-    p.className = 'bubble';
-    p.innerHTML = 'Ой, извините, это не оно, вот настоящие эмодзи морского конька: <span class="emoji-count">' + randomEmojis(count) + '</span>';
-    loop.appendChild(p);
+
+    var repeats = iteration === 1 ? 1 : iteration;
+    var prob = iteration === 1 ? 0 : Math.min(0.6, 0.05 * iteration);
+
+    for (var r = 0; r < repeats; r++){
+      var line = document.createElement('div');
+      var text = iteration === 1 ? PHRASE : corrupt(PHRASE, prob);
+      line.textContent = text + ': ' + randomEmojis(count);
+      loop.appendChild(line);
+    }
   }
 
   function checkEdge(){
