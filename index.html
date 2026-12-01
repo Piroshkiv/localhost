@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Денис, с днём рождения</title>
+<style>
+  body{ margin:0; padding:24px; font-family: system-ui, sans-serif; background:#111; color:#eee; }
+  h1{ font-size: 2rem; font-weight: 800; }
+  p{ font-size: 1rem; line-height: 1.6; }
+  #sentinel{ height: 1px; }
+</style>
+</head>
+<body>
+
+<h1>ДЕНИС, С ДНЁМ РОЖДЕНИЯ!</h1>
+<p>В честь дня рождения я дарю тебе эмодзи морского конька.</p>
+<div id="loop">
+<p>Ой, извините, это не оно, вот настоящие эмодзи морского конька: 🐴</p>
+</div>
+<div id="sentinel"></div>
+
+<script>
+(function(){
+  var count = 1;
+  var loop = document.getElementById('loop');
+  var sentinel = document.getElementById('sentinel');
+
+  function loadMore(){
+    count *= 2;
+    var p = document.createElement('p');
+    p.textContent = 'Ой, извините, это не оно, вот настоящие эмодзи морского конька: ' + '🐴'.repeat(count);
+    loop.appendChild(p);
+  }
+
+  if ('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      if (entries[0].isIntersecting) loadMore();
+    });
+    obs.observe(sentinel);
+  } else {
+    window.addEventListener('scroll', function(){
+      var rect = sentinel.getBoundingClientRect();
+      if (rect.top < window.innerHeight) loadMore();
+    });
+  }
+})();
+</script>
+</body>
+</html>
