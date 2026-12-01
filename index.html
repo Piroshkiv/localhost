@@ -4,46 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Денис, с днём рождения</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
 <style>
-  body{ margin:0; padding:24px; font-family: system-ui, sans-serif; background:#111; color:#eee; }
-  h1{ font-size: 2rem; font-weight: 800; }
-  p{ font-size: 1rem; line-height: 1.6; }
-  #sentinel{ height: 1px; }
+  :root{
+    --bg-a:#ff5fa2;
+    --bg-b:#ffb84d;
+    --bg-c:#5fd0ff;
+    --bg-d:#b56bff;
+    --fg:#ffffff;
+    --ink:#2a1540;
+    --card-bg:rgba(255,255,255,0.92);
+    --font-display:'Fredoka', 'Comic Sans MS', system-ui, sans-serif;
+    --font-body:'Nunito', system-ui, sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{ margin:0; min-height:100%; }
+
+  body{
+    background: linear-gradient(120deg, var(--bg-a), var(--bg-b), var(--bg-c), var(--bg-d));
+    background-size: 300% 300%;
+    animation: swirl 18s ease-in-out infinite;
+    color: var(--ink);
+    font-family: var(--font-body);
+    padding: 24px 16px 60px;
+  }
+
+  @keyframes swirl{
+    0%{ background-position: 0% 30%; }
+    50%{ background-position: 100% 70%; }
+    100%{ background-position: 0% 30%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    body{ animation: none; }
+  }
+
+  .page{ max-width: 680px; margin: 0 auto; }
+
+  h1{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.15;
+    margin: 0 0 1.2rem;
+    color: var(--fg);
+    text-shadow: 0 3px 0 rgba(0,0,0,0.18);
+    text-align: center;
+  }
+
+  .bubble{
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: 1rem 1.3rem;
+    margin: 0 0 0.9rem;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+    font-weight: 700;
+    font-size: clamp(1rem, 2.6vw, 1.15rem);
+  }
+
+  .emoji-count{ font-size: 1.3em; }
 </style>
 </head>
 <body>
 
-<h1>ДЕНИС, С ДНЁМ РОЖДЕНИЯ!</h1>
-<p>В честь дня рождения я дарю тебе эмодзи морского конька.</p>
-<div id="loop">
-<p>Ой, извините, это не оно, вот настоящие эмодзи морского конька: 🐴</p>
+<div class="page">
+  <h1>ДЕНИС, С ДНЁМ РОЖДЕНИЯ! 🎉</h1>
+  <p class="bubble">В честь дня рождения я дарю тебе эмодзи морского конька.</p>
+  <div id="loop"></div>
+  <div id="sentinel"></div>
 </div>
-<div id="sentinel"></div>
 
 <script>
 (function(){
-  var count = 1;
+  var EMOJI_POOL = [
+    '🎉','🎊','🥳','🎂','🍰','🧁','🎁','🎈','🌈','✨','💖','⭐','🔥',
+    '🦄','🐬','🐠','🐡','🦑','🐙','🦀','🐳','🫧','🌟','💫','🎆','🎇',
+    '🍬','🍭','🍩','🍪','🥂','🍾','🎵','🎶','💃','🕺','🤩','😍','🙌',
+    '👏','❤️','💛','💚','💙','💜','🧡','🎀','🪩','🌺','🌻','☀️','🚀'
+  ];
+
   var loop = document.getElementById('loop');
   var sentinel = document.getElementById('sentinel');
+  var count = 0;
+  var loading = false;
+
+  function randomEmojis(n){
+    var out = [];
+    for (var i = 0; i < n; i++){
+      out.push(EMOJI_POOL[Math.floor(Math.random() * EMOJI_POOL.length)]);
+    }
+    return out.join('');
+  }
 
   function loadMore(){
-    count *= 2;
+    count = count === 0 ? 1 : count * 2;
     var p = document.createElement('p');
-    p.textContent = 'Ой, извините, это не оно, вот настоящие эмодзи морского конька: ' + '🐴'.repeat(count);
+    p.className = 'bubble';
+    p.innerHTML = 'Ой, извините, это не оно, вот настоящие эмодзи морского конька: <span class="emoji-count">' + randomEmojis(count) + '</span>';
     loop.appendChild(p);
   }
 
-  if ('IntersectionObserver' in window){
-    var obs = new IntersectionObserver(function(entries){
-      if (entries[0].isIntersecting) loadMore();
-    });
-    obs.observe(sentinel);
-  } else {
-    window.addEventListener('scroll', function(){
-      var rect = sentinel.getBoundingClientRect();
-      if (rect.top < window.innerHeight) loadMore();
-    });
+  function checkEdge(){
+    if (loading) return;
+    var rect = sentinel.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 50){
+      loading = true;
+      loadMore();
+      requestAnimationFrame(function(){
+        loading = false;
+        checkEdge();
+      });
+    }
   }
+
+  window.addEventListener('scroll', checkEdge, { passive: true });
+  window.addEventListener('resize', checkEdge);
+  window.addEventListener('load', checkEdge);
+  checkEdge();
 })();
 </script>
 </body>
