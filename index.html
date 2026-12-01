@@ -129,7 +129,7 @@
     iteration += 1;
     count = count === 0 ? 1 : count * 2;
 
-    var repeats = iteration === 1 ? 1 : iteration;
+    var repeats = 1 + Math.floor(iteration / 5);
     var prob = iteration === 1 ? 0 : Math.min(0.6, 0.05 * iteration) / 20;
 
     for (var r = 0; r < repeats; r++){
